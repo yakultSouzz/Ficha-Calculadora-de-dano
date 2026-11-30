@@ -57,6 +57,10 @@ export function toggleCombatFeat(id){
   if(f.combat.active)showToast(`🌟 ${f.name} ativo em combate`);
   else showToast(`🌟 ${f.name} desativado`);
 }
+export function toggleCombatFeats(){
+  state.combatFeatsOpen=!state.combatFeatsOpen;
+  save();renderAll();
+}
 
 export function nextTurn(){
   state.combatRound=(state.combatRound||1)+1;
@@ -904,9 +908,14 @@ export function renderCombatFeatToggles(){
       🌟 ${esc(f.name)}${label?' '+label:''}${onceBadge}
     </button>`;
   }).join('');
-  return `<div class="combat-feat-section">
-    <div class="combat-feat-title">🌟 Talentos em Combate<span class="hint">— toque para aplicar</span></div>
-    <div class="toggles" style="padding:0;border-bottom:none;margin-bottom:0">${toggles}</div>
+  const open=!!state.combatFeatsOpen;
+  return `<div class="combat-feat-section ${open?'':'collapsed'}">
+    <div class="combat-feat-title" onclick="toggleCombatFeats()">
+      <span class="combat-feat-expand-icon">${open?'▾':'▸'}</span>
+      <span>🌟 Talentos em Combate</span>
+      <span class="hint">— toque para ${open?'aplicar':'expandir'}</span>
+    </div>
+    ${open?`<div class="toggles" style="padding:0;border-bottom:none;margin-bottom:0">${toggles}</div>`:''}
   </div>`;
 }
 function renderActionTracker(){
@@ -950,7 +959,6 @@ export function renderCombat(){
       <div class="toggles">${toggles}</div>
       ${renderCombatFeatToggles()}
       ${renderScenario()}
-      ${isWild()?renderWildActions():''}
       ${isWild()
         ? renderActiveBeast()+(canBeastUseEquipment()?renderWildEquipment():'')
         : renderWeapons()}
@@ -962,9 +970,9 @@ export function renderWildActions(){
   const slotLvl=getLowestAvailableSlot();
   const cur=getCurrentSlots();
   const totalSlots=Object.values(cur).reduce((s,n)=>s+n,0);
-  return `<button class="wild-heal-btn" onclick="openWildHealNumpad()" ${slotLvl===null?'disabled':''}>
-    🌙 Curar na Forma (1d8×nível)
-    <span class="slots-mini">${totalSlots} slot${totalSlots!==1?'s':''}</span></button>`;
+  return `<button class="wild-heal-btn pill" onclick="openWildHealNumpad()" ${slotLvl===null?'disabled':''}
+    title="Curar na Forma (1d8×nível)" aria-label="Curar na Forma (1d8×nível)">
+    🌙 Curar <span class="slots-mini">${totalSlots} slot${totalSlots!==1?'s':''}</span></button>`;
 }
 export function renderScenario(){
   const ac=getACBreakdown();
@@ -1138,16 +1146,18 @@ function renderBeastQuickSwitch(){
     const b=state.beasts[key];
     return `<option value="${esc(key)}"${key===state.activeBeast?' selected':''}>${esc(String(b?.name||key))}</option>`;
   }).join('');
-  return `<label class="beast-quick-switch">
-    <span>Mudar Forma:</span>
-    <select onchange="quickSwitchBeast(this.value)">${options}</select>
-  </label>`;
+  return `<div class="beast-controls-row">
+    <label class="beast-quick-switch">
+      <span>Mudar Forma:</span>
+      <select onchange="quickSwitchBeast(this.value)">${options}</select>
+    </label>
+    ${renderWildActions()}
+  </div>`;
 }
 export function renderActiveBeast(){
   const b=state.beasts[state.activeBeast];
   if(!b)return '<div class="empty">Fera não definida.</div>';
   const hp=state.wildHp||{current:0,max:0};
-  const multi=b.multiattack?`<div class="beast-multiattack">Ataque Múltiplo: ${esc(b.multiattack)}</div>`:'';
   return `<div class="beast-card active beast-card-combat">
     <div class="beast-header">
       <div class="beast-name">${esc(b.name)} <span class="atk-tag">Ativa</span></div>
@@ -1156,7 +1166,6 @@ export function renderActiveBeast(){
         <span class="beast-ac-pill">CA ${b.ca}</span>
       </div>
     </div>
-    ${multi}
     ${renderBeastQuickSwitch()}
     <div class="beast-attacks">${renderBeastAttackBlocks(b, state.activeBeast)}</div>
   </div>`;

@@ -28,6 +28,7 @@ export const defaultState={
   expandedSpells:[],
   expandedBeasts:[],
   expandedWeapons:[],
+  combatFeatsOpen:false,
   theme:'light',
   character:{name:'Kaelen',race:'Humano',classes:[{name:'Bárbaro',level:3},{name:'Druida',level:2}]},
   hp:{current:66,max:66,temp:0},wildHp:{current:0,max:0},
@@ -244,6 +245,7 @@ export function migrate(savedState) {
   if (!Array.isArray(s.expandedSpells)) s.expandedSpells = [];
   if (!Array.isArray(s.expandedBeasts)) s.expandedBeasts = [];
   if (!Array.isArray(s.expandedWeapons)) s.expandedWeapons = [];
+  if (typeof s.combatFeatsOpen !== 'boolean') s.combatFeatsOpen = false;
   if (typeof s.exhaustion !== 'number' || !Number.isFinite(s.exhaustion)) s.exhaustion = 0;
   s.exhaustion = Math.max(0, Math.min(6, Math.round(s.exhaustion)));
   if (!Array.isArray(s.conditions)) s.conditions = [];
