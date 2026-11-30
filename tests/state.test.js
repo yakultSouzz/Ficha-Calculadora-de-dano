@@ -71,6 +71,27 @@ describe('multi-character state', () => {
     expect(Object.values(active.beasts).every(b => b.canUseEquipment === false)).toBe(true);
   });
 
+  it('starts with empty accordion arrays', () => {
+    const active = loadState();
+    expect(active.expandedSpells).toEqual([]);
+    expect(active.expandedBeasts).toEqual([]);
+    expect(active.expandedWeapons).toEqual([]);
+  });
+
+  it('migrates invalid accordion arrays and preserves valid ids', () => {
+    store[SAVE_KEY] = JSON.stringify({
+      version: 3,
+      expandedSpells: ['spell-1'],
+      expandedBeasts: ['brownBear'],
+      expandedWeapons: 'invalid'
+    });
+
+    const active = loadState();
+    expect(active.expandedSpells).toEqual(['spell-1']);
+    expect(active.expandedBeasts).toEqual(['brownBear']);
+    expect(active.expandedWeapons).toEqual([]);
+  });
+
   it('migrates legacy beasts with equipment flag and structured lists', () => {
     store[SAVE_KEY] = JSON.stringify({
       version: 3,

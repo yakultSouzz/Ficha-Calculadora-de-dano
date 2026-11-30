@@ -912,12 +912,15 @@ export function renderCombatFeatToggles(){
 function renderActionTracker(){
   const used=state.actionsUsed||{};
   const actions=[['action','🟢','Ação'],['bonus','🟡','Bônus'],['reaction','🔵','Reação']];
+  const actionButtons=actions.map(([key,icon,label])=>{
+    const isUsed=!!used[key];
+    return `<button class="action-btn ${isUsed?'used':''}" onclick="toggleAction('${key}')" aria-pressed="${isUsed}">${icon} ${label}</button>`;
+  }).join('');
+  const focused=!!state.concentration;
   return `<div class="action-tracker">
-    <span class="action-tracker-title">Economia de Ações</span>
-    <div class="action-buttons">${actions.map(([key,icon,label])=>{
-      const isUsed=!!used[key];
-      return `<button class="action-btn ${isUsed?'used':''}" onclick="toggleAction('${key}')" aria-pressed="${isUsed}">${icon} ${label}</button>`;
-    }).join('')}</div>
+    <div class="action-buttons">${actionButtons}
+      <button class="action-btn concentration ${focused?'active':''}" onclick="toggleConcentration()" aria-pressed="${focused}">🧠 Concentração</button>
+    </div>
   </div>`;
 }
 export function renderCombat(){
@@ -937,7 +940,6 @@ export function renderCombat(){
       <div class="combat-turn-bar">
         <div class="combat-turn-top">
           <div class="combat-round">⚔️ Round: <strong>${state.combatRound||1}</strong></div>
-          <button class="toggle-btn concentration ${state.concentration?'active':''}" onclick="toggleConcentration()">🧠 Concentração</button>
         </div>
         ${renderActionTracker()}
         <div class="combat-turn-actions">
@@ -966,47 +968,42 @@ export function renderWildActions(){
 }
 export function renderScenario(){
   const ac=getACBreakdown();
-  const effectsActive=state.effects.filter(e=>e.active).map(e=>e.name);
-  let rows='';
+  const parts=[];
   if(isWild()){
     const b=state.beasts[state.activeBeast];
     if(b){
+      parts.push(`Forma: ${esc(b.name)}`);
       const atks=Array.isArray(b.attacks)?b.attacks:[];
-      let atkRows='';
       if(atks.length){
         const mainAtk=atks.reduce((a,c)=>{
-          const avg=(x)=>{const d=parseDice(x.die);return d?d.count*(d.sides+1)/2+x.mod:0;};
+          const avg=(x)=>{const d=parseDice(x.die);return d?d.count*(d.sides+1)/2+(Number(x.mod)||0):0;};
           return avg(a)>=avg(c)?a:c;
         },atks[0]);
         const calc=calcBeastAttack(b,mainAtk,false);
-        atkRows=`
-          <div class="scenario-row"><span class="k">Ataque</span><span class="v">${esc(mainAtk.name)}</span></div>
-          <div class="scenario-row"><span class="k">Acerto</span><span class="v hot">${fmtMod(calc.toHit)}</span></div>
-          <div class="scenario-row"><span class="k">Dano</span><span class="v hot">${calc.damage}</span></div>`;
+        parts.push(`${esc(mainAtk.name)} ${fmtMod(calc.toHit)} · ${calc.damage}`);
       }
-      const multiRow=b.multiattack?`<div class="scenario-row"><span class="k">Ataque Múltiplo</span><span class="v">${esc(b.multiattack)}</span></div>`:'';
-      rows=`
-        <div class="scenario-row"><span class="k">Forma</span><span class="v">${esc(b.name)}</span></div>
-        ${atkRows}${multiRow}
-        <div class="scenario-row"><span class="k">CA</span><span class="v wild">${ac.total} <small style="color:var(--ink-soft);font-size:10px">(${ac.source})</small></span></div>`;
+      if(b.multiattack)parts.push(`Ataque Múltiplo: ${esc(b.multiattack)}`);
+      parts.push(`CA: ${ac.total}`);
     }
   }else{
     const w=getActiveWeapon();
     if(w){
       const calc=calcWeaponAttack(w,false);
-      rows=`
-        <div class="scenario-row"><span class="k">Arma</span><span class="v">${esc(w.name)}</span></div>
-        <div class="scenario-row"><span class="k">Acerto</span><span class="v hot">${fmtMod(calc.toHit)}</span></div>
-        <div class="scenario-row"><span class="k">Dano</span><span class="v hot">${calc.damage}</span></div>
-        <div class="scenario-row"><span class="k">CA</span><span class="v">${ac.total}</span></div>`;
+      parts.push(`Empunhando: ${esc(w.name)}`);
+      parts.push(`${fmtMod(calc.toHit)} · ${calc.damage}`);
+      parts.push(`CA: ${ac.total}`);
       if(calc.featDice.length){
-        rows+=`<div class="scenario-row"><span class="k">🌟 Feat</span><span class="v feat">${calc.featDice.map(f=>'+'+f.dice+(f.damageType?' '+f.damageType:'')).join(' ')}</span></div>`;
+        parts.push(`🌟 ${calc.featDice.map(f=>'+'+f.dice+(f.damageType?' '+f.damageType:'')).join(' ')}`);
       }
-    }else{rows=`<div class="scenario-row"><span class="k">Nenhuma arma equipada</span></div>`;}
+    }else{
+      parts.push('Nenhuma arma equipada');
+      parts.push(`CA: ${ac.total}`);
+    }
   }
-  if(isRage())rows+=`<div class="scenario-row"><span class="k">🛡 Resist.</span><span class="v resist">Tudo exceto psíquico</span></div>`;
-  const effLine=effectsActive.length?`<div class="scenario-effects">✓ ${effectsActive.map(esc).join(' • ')}${isRage()&&hasTotemBear()?' (🐾 totem)':''}</div>`:'';
-  return `<div class="scenario"><div class="scenario-title">Cenário Atual</div>${rows}${effLine}</div>`;
+  if(isRage())parts.push(`Resistência: Fúria${hasTotemBear()?' 🐾':''}`);
+  const extras=state.effects.filter(e=>e.active&&e.id!=='rage'&&e.id!=='wild').map(e=>esc(e.name));
+  if(extras.length)parts.push(extras.join(' + '));
+  return `<div class="scenario scenario-compact"><div class="scenario-line">${parts.join(' <span class="sep">|</span> ')}</div></div>`;
 }
 export function renderWeapons(){
   if(!state.weapons.length)return '<div class="empty">Nenhuma arma.</div>';
@@ -1014,24 +1011,32 @@ export function renderWeapons(){
     const normal=calcWeaponAttack(w,false);
     const crit=calcWeaponAttack(w,true);
     const offHand=w.equipState==='off'||w.isOffHand===true;
-    const equipped=w.equipState==='main'||offHand;
+    const equipped=w.equipState==='main'||w.equipState==='off';
+    const unequipped=!equipped;
     const twoHanded=isTwoHandedWeapon(w);
     const usageAction=offHand?'bonus':null;
-    const tag=w.equipState==='main'?'<span class="atk-tag">Principal</span>':offHand?'<span class="atk-tag off">Inábil</span>':'';
-    return `<div class="atk-card ${equipped?'equipped':''}">
-      <div class="atk-header">
-        <div class="atk-heading">
-          <div class="atk-name" onclick="selectWeapon('${w.id}')">${esc(w.name)}${tag}</div>
-          <div class="weapon-hand-controls">
-            <button class="hand-btn ${w.equipState==='main'?'equipped':''}" onclick="event.stopPropagation();equipWeapon('${w.id}','main')">Mão Principal</button>
-            ${twoHanded?'':`<button class="hand-btn off ${w.equipState==='off'?'equipped':''}" onclick="event.stopPropagation();equipWeapon('${w.id}','off')">Mão Inábil</button>`}
-          </div>
-        </div>
-        <div class="atk-actions">
-          <button class="btn-icon" onclick="event.stopPropagation();openWeaponModal('${w.id}')">✏️</button>
-          <button class="btn-icon" onclick="event.stopPropagation();deleteWeapon('${w.id}')">🗑️</button>
+    const expanded=unequipped&&(state.expandedWeapons||[]).includes(w.id);
+    const summary=`${w.die||'1d6'}${normal.flatBonus?` ${fmtMod(normal.flatBonus)}`:''}`;
+    const nameContent=unequipped
+      ? `<span class="weapon-expand-icon">${expanded?'▾':'▸'}</span>${esc(w.name)}<span class="weapon-summary">${esc(summary)}</span>`
+      : esc(w.name);
+    const nameClick=unequipped?`toggleWeaponExpand('${w.id}')`:`selectWeapon('${w.id}')`;
+    const header=`<div class="atk-header">
+      <div class="atk-heading">
+        <div class="atk-name" onclick="${nameClick}">${nameContent}</div>
+        <div class="weapon-hand-controls">
+          <button class="hand-btn ${w.equipState==='main'?'equipped':''}" onclick="equipWeapon('${w.id}','main')">Mão Principal</button>
+          ${twoHanded?'':`<button class="hand-btn off ${w.equipState==='off'?'equipped':''}" onclick="equipWeapon('${w.id}','off')">Mão Inábil</button>`}
         </div>
       </div>
+      <div class="atk-actions">
+        <button class="btn-icon" onclick="openWeaponModal('${w.id}')">✏️</button>
+        <button class="btn-icon" onclick="deleteWeapon('${w.id}')">🗑️</button>
+      </div>
+    </div>`;
+    if(unequipped&&!expanded)return `<div class="atk-card unequipped compact">${header}</div>`;
+    return `<div class="atk-card ${equipped?'equipped':'unequipped open'}">
+      ${header}
       <div class="atk-line">
         <span class="ico">⚔</span><span class="lbl">Acerto:</span>
         <span class="val">${fmtMod(normal.toHit)}</span>
@@ -1050,6 +1055,13 @@ export function renderWeapons(){
       ${w.props?`<div class="atk-props">${esc(w.props)}</div>`:''}
     </div>`;
   }).join('')+`<button class="btn-add" onclick="openWeaponModal()">+ Nova Arma</button>`;
+}
+export function toggleWeaponExpand(id){
+  if(!Array.isArray(state.expandedWeapons)) state.expandedWeapons=[];
+  const idx=state.expandedWeapons.indexOf(id);
+  if(idx>=0) state.expandedWeapons.splice(idx,1);
+  else state.expandedWeapons.push(id);
+  save();renderAll();
 }
 export function renderWildEquipment(){
   const items=state.inventory.filter(it=>it.availableInWild&&(it.qty||0)>0);
@@ -1364,25 +1376,36 @@ export function renderForms(){
   if(!hasDruidLevels())return '';
   const cards=Object.keys(state.beasts).map(key=>{
     const b=state.beasts[key];const isActive=key===state.activeBeast;
-    return `<div class="beast-card ${isActive?'active':''}">
-      <div class="beast-header">
-        <div class="beast-name" onclick="selectBeast('${key}')">${esc(b.name)}${isActive?'<span class="atk-tag">Ativa</span>':''}</div>
-      <div class="atk-actions">
-        <button class="beast-edit-btn" onclick="openBeastEdit('${key}')">✏️ Editar</button>
-        <button class="btn-icon" onclick="deleteBeast('${key}')">🗑️</button>
+    const expanded=(state.expandedBeasts||[]).includes(key);
+    return `<div class="beast-card ${isActive?'active':''}${expanded?' open':''}">
+      <div class="beast-header" onclick="toggleBeastExpand('${key}')">
+        <span class="beast-expand-icon">${expanded?'▾':'▸'}</span>
+        <div class="beast-name">${esc(b.name)}${isActive?'<span class="atk-tag">Ativa</span>':''}</div>
+        <span class="beast-head-stats">CA ${b.ca} • HP ${b.hp}</span>
+        <div class="beast-card-actions">
+          <button class="beast-assume-btn ${isActive?'active':''}" onclick="event.stopPropagation();selectBeast('${key}')">Assumir Forma</button>
+          <button class="beast-edit-btn" onclick="event.stopPropagation();openBeastEdit('${key}')">✏️ Editar</button>
+          <button class="btn-icon" onclick="event.stopPropagation();deleteBeast('${key}')">🗑️</button>
+        </div>
       </div>
-      </div>
-      ${beastStatBlock(b)}
+      ${expanded?beastStatBlock(b):''}
     </div>`;
   }).join('');
   return `<div class="panel ${panelState.forms?'collapsed':''}">
     <div class="panel-title" onclick="togglePanelKey('forms')">🐻 Formas Selvagens</div>
     <div class="panel-body">
-      <p class="helper">Toque no nome para ativar.</p>
+      <p class="helper">Toque no cabeçalho para ver os detalhes. Use "Assumir Forma" para ativar.</p>
       ${cards||'<div class="empty">Nenhuma forma</div>'}
       <button class="btn-add" onclick="openBeastEdit()">+ Nova Forma</button>
     </div>
   </div>`;
+}
+export function toggleBeastExpand(key){
+  if(!Array.isArray(state.expandedBeasts)) state.expandedBeasts=[];
+  const idx=state.expandedBeasts.indexOf(key);
+  if(idx>=0) state.expandedBeasts.splice(idx,1);
+  else state.expandedBeasts.push(key);
+  save();renderAll();
 }
 export function renderInspirationPanel(){
   const value=Number.isInteger(state.inspiration)?state.inspiration:0;
@@ -1491,6 +1514,7 @@ export function equipWeapon(id, hand){
   if(hand!=='main'&&hand!=='off')return;
   if(isWild()&&!canBeastUseEquipment())return showToast('Desative Forma Selvagem primeiro');
   const w=state.weapons.find(x=>x.id===id);if(!w)return;
+  if(Array.isArray(state.expandedWeapons))state.expandedWeapons=state.expandedWeapons.filter(x=>x!==id);
   if(hand==='main'){
     state.weapons.forEach(x=>{ if(x.id!==id&&x.equipState==='main')x.equipState='none'; });
     if(isTwoHandedWeapon(w)){
