@@ -1080,6 +1080,32 @@ export function renderWildEquipment(){
     <div class="wild-items">${itemsHTML}</div>
   </div>`;
 }
+function renderBeastAttackBlocks(b, key=state.activeBeast){
+  const attacks=Array.isArray(b.attacks)?b.attacks:[];
+  return attacks.map((atk,i)=>{
+    const normal=calcBeastAttack(b,atk,false);
+    const crit=calcBeastAttack(b,atk,true);
+    return `<div class="beast-attack-block">
+      <div class="beast-atk-title">${esc(atk.name)}${atk.reach?` <span style="font-size:10px;color:var(--ink-dim);font-weight:400">(${esc(atk.reach)})</span>`:''}</div>
+      <div class="atk-line">
+        <span class="ico">⚔</span><span class="lbl">Acerto:</span>
+        <span class="val">${fmtMod(normal.toHit)}</span>
+        ${calcTapHTML('batk-'+key+'-'+i,normal.toHit,'d20',true,`${b.name} — ${atk.name}`)}
+      </div>
+      <div class="atk-line">
+        <span class="ico">💥</span><span class="lbl">Dano:</span>
+        <span class="val">${normal.damage}</span>
+        ${calcTapHTML('bdmg-'+key+'-'+i,normal.dmgMod,normal.diceStr,false,`${b.name} — ${atk.name} dano`)}
+      </div>
+      <div class="atk-line crit-line">
+        <span class="ico">⭐</span><span class="lbl">Crítico:</span>
+        <span class="val">${crit.damage}</span>
+        ${calcTapHTML('bcrit-'+key+'-'+i,crit.dmgMod,crit.diceStr,false,`${b.name} — ${atk.name} CRÍTICO`,true)}
+      </div>
+      ${atk.extra?`<div style="font-size:10px;color:var(--ink-soft);font-style:italic;margin-top:3px;">${esc(atk.extra)}</div>`:''}
+    </div>`;
+  }).join('');
+}
 export function beastStatBlock(b){
   const attrGrid=Object.keys(ATTR_NAMES).map(k=>{
     const s=b.attrs[k]!==undefined?b.attrs[k]:10;
@@ -1094,30 +1120,7 @@ export function beastStatBlock(b){
   const traitsHTML=(b.traits||[]).length?`<div class="beast-traits">
     ${b.traits.map(t=>`<div class="trait-item"><strong>${esc(t.name)}.</strong> ${esc(t.desc||'')}</div>`).join('')}
   </div>`:'';
-  const beastKey=state.activeBeast;
-  const attacksHTML=b.attacks.map((atk,i)=>{
-    const normal=calcBeastAttack(b,atk,false);
-    const crit=calcBeastAttack(b,atk,true);
-    return `<div class="beast-attack-block">
-      <div class="beast-atk-title">${esc(atk.name)}${atk.reach?` <span style="font-size:10px;color:var(--ink-dim);font-weight:400">(${esc(atk.reach)})</span>`:''}</div>
-      <div class="atk-line">
-        <span class="ico">⚔</span><span class="lbl">Acerto:</span>
-        <span class="val">${fmtMod(normal.toHit)}</span>
-        ${calcTapHTML('batk-'+beastKey+'-'+i,normal.toHit,'d20',true,`${b.name} — ${atk.name}`)}
-      </div>
-      <div class="atk-line">
-        <span class="ico">💥</span><span class="lbl">Dano:</span>
-        <span class="val">${normal.damage}</span>
-        ${calcTapHTML('bdmg-'+beastKey+'-'+i,normal.dmgMod,normal.diceStr,false,`${b.name} — ${atk.name} dano`)}
-      </div>
-      <div class="atk-line crit-line">
-        <span class="ico">⭐</span><span class="lbl">Crítico:</span>
-        <span class="val">${crit.damage}</span>
-        ${calcTapHTML('bcrit-'+beastKey+'-'+i,crit.dmgMod,crit.diceStr,false,`${b.name} — ${atk.name} CRÍTICO`,true)}
-      </div>
-      ${atk.extra?`<div style="font-size:10px;color:var(--ink-soft);font-style:italic;margin-top:3px;">${esc(atk.extra)}</div>`:''}
-    </div>`;
-  }).join('');
+  const attacksHTML=renderBeastAttackBlocks(b, state.activeBeast);
   return `<div class="beast-meta">
       <strong>CR ${esc(b.cr)}</strong> • CA ${b.ca} • HP ${b.hp} • Desloc. ${fmtSpeed(b)}
       ${b.canUseEquipment?' • <span class="beast-equip-badge">⚙ usa equipamento</span>':''}
@@ -1129,15 +1132,33 @@ export function beastStatBlock(b){
     ${b.multiattack?`<div class="beast-info" style="color:var(--green)"><strong>Ataque Múltiplo:</strong> ${esc(b.multiattack)}</div>`:''}
     <div class="beast-attacks">${attacksHTML}</div>`;
 }
+function renderBeastQuickSwitch(){
+  const keys=Object.keys(state.beasts||{});
+  const options=keys.map(key=>{
+    const b=state.beasts[key];
+    return `<option value="${esc(key)}"${key===state.activeBeast?' selected':''}>${esc(String(b?.name||key))}</option>`;
+  }).join('');
+  return `<label class="beast-quick-switch">
+    <span>Mudar Forma:</span>
+    <select onchange="quickSwitchBeast(this.value)">${options}</select>
+  </label>`;
+}
 export function renderActiveBeast(){
   const b=state.beasts[state.activeBeast];
   if(!b)return '<div class="empty">Fera não definida.</div>';
-  return `<div class="beast-card active">
+  const hp=state.wildHp||{current:0,max:0};
+  const multi=b.multiattack?`<div class="beast-multiattack">Ataque Múltiplo: ${esc(b.multiattack)}</div>`:'';
+  return `<div class="beast-card active beast-card-combat">
     <div class="beast-header">
       <div class="beast-name">${esc(b.name)} <span class="atk-tag">Ativa</span></div>
-      <span style="font-family:var(--serif);font-weight:700;color:var(--green);font-size:14px">HP ${state.wildHp.current}/${state.wildHp.max}</span>
+      <div class="beast-combat-stats">
+        <span class="beast-hp-pill">HP ${hp.current}/${hp.max}</span>
+        <span class="beast-ac-pill">CA ${b.ca}</span>
+      </div>
     </div>
-    ${beastStatBlock(b)}
+    ${multi}
+    ${renderBeastQuickSwitch()}
+    <div class="beast-attacks">${renderBeastAttackBlocks(b, state.activeBeast)}</div>
   </div>`;
 }
 export function renderSavesSkills(){
@@ -1543,13 +1564,29 @@ export function equipWeapon(id, hand){
 export function selectWeapon(id){return equipWeapon(id,'main');}
 export function toggleWeapon(id){return equipWeapon(id,'main');}
 export function selectBeast(key){
-  if(isWild()&&state.wildHp.current>0){
-    if(!confirm(`Trocar para ${state.beasts[key].name}? Wild HP será resetado para ${state.beasts[key].hp}.`))return;
-    state.wildHp={current:state.beasts[key].hp,max:state.beasts[key].hp};
+  if(!state.beasts||!state.beasts[key])return;
+  state.activeBeast=key;
+  if(isWild()){
+    const maxHp=Number(state.beasts[key].hp)||0;
+    state.wildHp={current:maxHp,max:maxHp};
   }
-  state.activeBeast=key;renderAll();save();
+  renderAll();save();
 }
 export function setActiveBeast(key){selectBeast(key);}
+export function quickSwitchBeast(key){
+  const b=state.beasts?.[key];
+  if(!b)return;
+  if(!isWild()){
+    setActiveBeast(key);
+    showToast(`🐻 Forma ativa: ${b.name}`);
+    return;
+  }
+  const maxHp=Number(b.hp)||0;
+  state.activeBeast=key;
+  state.wildHp={current:maxHp,max:maxHp};
+  save();renderAll();
+  showToast(`🐻 Forma trocada: ${b.name}`);
+}
 
 let modalCtx=null;
 export function openModal(title,bodyHTML,onSave){
