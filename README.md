@@ -8,14 +8,20 @@ Este projeto nasceu exatamente pra resolver isso. É uma ficha de D&D 5e interat
 
 *   **📱 PWA de Verdade:** Instala no celular (Android/iOS) com ícone próprio, abre em tela cheia e funciona 100% offline.
 *   **🎲 Numpad Customizado:** Chega de teclado nativo feio. O app tem um teclado próprio com tema pergaminho que abre na hora e calcula tudo.
-*   **⚔️ Combate Tático (O Coração do App):**
+*   **⚔️ Combate Tático Avançado:**
     *   Rastreamento de Ações (Ação, Bônus, Reação).
     *   Regras de Combate com Duas Armas (Mão inábil sem somar FOR).
     *   Teste de Concentração automático ao tomar dano.
-    *   Vantagem e Desvantagem integradas no teclado.
     *   Resistência a Dano (Fúria normal e Totem do Urso).
+    *   Vantagem e Desvantagem integradas no teclado.
+    *   Contador de Turnos (Rounds) com reset de talentos.
+*   **🐻 Forma Selvagem Customizável (O Diferencial):**
+    *   Editor completo de Bestas (atributos, traços, ataques e Multiattack).
+    *   Seletor rápido de forma durante o combate.
+    *   Opção de permitir que a fera use equipamento (armas e itens).
+    *   Cards colapsáveis e layout otimizado para o celular.
 *   **📖 Codex de Magias:** Cartas colapsáveis, barra de pesquisa e botões de rolagem sempre à mão.
-*   **👥 Multi-personagem:** Cansou do Bárbaro? Cria um Mago na mesma hora. Cada herói tem seu próprio HP, magias, itens e histórico de rolagens.
+*   **👥 Multi-personagem:** Cansou do Bárbaro? Cria um Mago na mesma hora. Cada herói tem seu próprio HP, magias, itens e histórico isolado.
 *   **🌙 Modo Escuro / Grimório Noturno:** Perfeito para aquelas sessões que varam a madrugada.
 *   **💾 Backup em JSON:** Exporte a ficha do seu personagem e nunca perca o progresso se trocar de celular.
 
@@ -24,8 +30,8 @@ Este projeto nasceu exatamente pra resolver isso. É uma ficha de D&D 5e interat
 Nada de frameworks gigantes e pesados. O negócio aqui é leve e rápido:
 *   **Vanilla JS** (JavaScript puro, sem React ou Vue).
 *   **Vite** para o build (super rápido).
-*   **Vitest** para os testes automatizados (sim, a matemática do D&D é testada!).
-*   **CSS Puro** com variáveis (para trocar do modo claro pro escuro na hora).
+*   **Vitest** para testes automatizados (24 testes garantindo a matemática do D&D!).
+*   **CSS Puro** com variáveis (Temas Claro e Escuro).
 
 ## 🚀 Como rodar na sua máquina
 
@@ -40,19 +46,16 @@ O app vai abrir no seu navegador (geralmente em http://localhost:5173).
 
 ## 📲 Como instalar no celular
 
-1. Acesse o link do projeto no Vercel (ou o seu localhost na rede local).
+1. Acesse o link do projeto no Vercel.
 2. **No Android (Chrome):** Clique nos três pontinhos > "Instalar aplicativo" (ou "Adicionar à tela inicial").
-3. **No iPhone (Safari):** Clique no botão de Compartilhar (quadradinho com a setinha) > "Adicionar à Tela de Início".
-4. Pronto! Ele vai aparecer na sua tela inicial com o ícone e funcionar como um app normal.
+3. **No iPhone (Safari):** Clique no botão de Compartilhar > "Adicionar à Tela de Início".
 
 ## 🧪 Rodando os Testes
-
-Se você é desenvolvedor e quer garantir que a matemática do 5e não está quebrada:
 
     npm test
 
 ## 🤝 Contribuições
-Ideias, bugs ou magias novas? Sinta-se livre para abrir uma Issue ou mandar um Pull Request. 
+Ideias, bugs ou magias novas? Sinta-se livre para abrir uma *Issue* ou mandar um *Pull Request*. 
 
 ---
 *Feito com muito café, dados de 20 lados e código limpo.* 🐉⚔️🛡️
