@@ -919,7 +919,7 @@ function renderActionTracker(){
   const focused=!!state.concentration;
   return `<div class="action-tracker">
     <div class="action-buttons">${actionButtons}
-      <button class="action-btn concentration ${focused?'active':''}" onclick="toggleConcentration()" aria-pressed="${focused}">🧠 Concentração</button>
+      <button class="action-btn concentration ${focused?'active':''}" onclick="toggleConcentration()" aria-pressed="${focused}">🧠 Conc.</button>
     </div>
   </div>`;
 }
@@ -1018,20 +1018,22 @@ export function renderWeapons(){
     const expanded=unequipped&&(state.expandedWeapons||[]).includes(w.id);
     const summary=`${w.die||'1d6'}${normal.flatBonus?` ${fmtMod(normal.flatBonus)}`:''}`;
     const nameContent=unequipped
-      ? `<span class="weapon-expand-icon">${expanded?'▾':'▸'}</span>${esc(w.name)}<span class="weapon-summary">${esc(summary)}</span>`
+      ? `<span class="weapon-expand-icon">${expanded?'▾':'▸'}</span>${esc(w.name)}`
       : esc(w.name);
+    const summaryHTML=unequipped?`<span class="weapon-summary">${esc(summary)}</span>`:'';
     const nameClick=unequipped?`toggleWeaponExpand('${w.id}')`:`selectWeapon('${w.id}')`;
-    const header=`<div class="atk-header">
-      <div class="atk-heading">
+    const header=`<div class="atk-heading">
+      <div class="atk-name-row">
         <div class="atk-name" onclick="${nameClick}">${nameContent}</div>
-        <div class="weapon-hand-controls">
-          <button class="hand-btn ${w.equipState==='main'?'equipped':''}" onclick="equipWeapon('${w.id}','main')">Mão Principal</button>
-          ${twoHanded?'':`<button class="hand-btn off ${w.equipState==='off'?'equipped':''}" onclick="equipWeapon('${w.id}','off')">Mão Inábil</button>`}
+        ${summaryHTML}
+        <div class="atk-actions">
+          <button class="btn-icon" onclick="openWeaponModal('${w.id}')">✏️</button>
+          <button class="btn-icon" onclick="deleteWeapon('${w.id}')">🗑️</button>
         </div>
       </div>
-      <div class="atk-actions">
-        <button class="btn-icon" onclick="openWeaponModal('${w.id}')">✏️</button>
-        <button class="btn-icon" onclick="deleteWeapon('${w.id}')">🗑️</button>
+      <div class="weapon-hands-row">
+        <button class="hand-btn ${w.equipState==='main'?'equipped':''}" onclick="equipWeapon('${w.id}','main')">Mão Principal</button>
+        ${twoHanded?'':`<button class="hand-btn off ${w.equipState==='off'?'equipped':''}" onclick="equipWeapon('${w.id}','off')">Mão Inábil</button>`}
       </div>
     </div>`;
     if(unequipped&&!expanded)return `<div class="atk-card unequipped compact">${header}</div>`;

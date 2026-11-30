@@ -638,9 +638,9 @@ body.theme-dark.mode-rest{--mode-accent:#a58ce0;--mode-wash:rgba(165,140,224,0.0
 .combat-round{font-family:var(--serif);font-size:12px;font-weight:700;color:var(--ink);}
 .combat-round strong{color:var(--red);font-size:14px;font-variant-numeric:tabular-nums;}
 .action-tracker{margin:0 0 5px;}
-.action-buttons{display:flex;flex-wrap:nowrap;gap:4px;}
-.action-btn{flex:1 1 0;min-width:0;padding:4px 2px;border:1px solid var(--border-soft);
-  border-radius:6px;background:var(--surface);color:var(--ink-soft);font-size:9px;
+.action-buttons{display:flex;flex-wrap:nowrap;gap:2px;}
+.action-btn{flex:1 1 0;min-width:0;padding:3px 1px;border:1px solid var(--border-soft);
+  border-radius:6px;background:var(--surface);color:var(--ink-soft);font-size:10px;
   font-weight:800;letter-spacing:0;cursor:pointer;transition:all .15s;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;}
 .action-btn:active{transform:scale(.97);}
@@ -727,23 +727,24 @@ body.theme-dark.mode-rest{--mode-accent:#a58ce0;--mode-wash:rgba(165,140,224,0.0
 .beast-card.open{background:linear-gradient(180deg,var(--surface),var(--paper-2));
   border-color:var(--border);box-shadow:var(--shadow);}
 
-.atk-header,.beast-header,.spell-header{display:flex;justify-content:space-between;
+.beast-header,.spell-header{display:flex;justify-content:space-between;
   align-items:flex-start;gap:6px;margin-bottom:5px;flex-wrap:wrap;}
-.atk-heading{display:flex;align-items:center;gap:6px;flex:1;min-width:0;flex-wrap:wrap;}
-.weapon-hand-controls{display:flex;gap:3px;flex-wrap:wrap;flex:0 1 auto;}
-.atk-card.unequipped .atk-name{display:flex;align-items:center;gap:4px;
-  flex:1 1 110px;min-width:0;font-size:12px;color:var(--ink-soft);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.weapon-expand-icon,.beast-expand-icon{color:var(--ink-dim);font-size:12px;line-height:1;
-  width:14px;text-align:center;flex-shrink:0;transition:color .15s;}
+.atk-heading{display:flex;flex-direction:column;align-items:flex-start;gap:0;
+  width:100%;min-width:0;margin-bottom:5px;}
+.atk-name-row{display:flex;align-items:center;gap:4px;width:100%;min-width:0;}
+.atk-card.unequipped .atk-name{font-size:12px;color:var(--ink-soft);}
+.weapon-expand-icon,.beast-expand-icon{display:inline-block;vertical-align:middle;
+  color:var(--ink-dim);font-size:12px;line-height:1;width:14px;text-align:center;
+  margin-right:3px;flex-shrink:0;transition:color .15s;}
 .atk-card.unequipped.open .weapon-expand-icon,
 .beast-card.open .beast-expand-icon{color:var(--green);}
 .weapon-summary{font-size:10px;color:var(--ink-dim);font-family:var(--serif);
-  font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.hand-btn{padding:3px 6px;border:1px solid var(--border-soft);border-radius:10px;
+  font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0;margin-left:2px;}
+.weapon-hands-row{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;}
+.hand-btn{padding:2px 8px;border:1px solid var(--border-soft);border-radius:999px;
   background:var(--paper);color:var(--ink-dim);font-size:8px;font-weight:800;
-  letter-spacing:0.3px;text-transform:uppercase;cursor:pointer;line-height:1.2;
-  transition:all .15s;}
+  letter-spacing:0.2px;text-transform:uppercase;cursor:pointer;line-height:1.2;
+  transition:all .15s;white-space:nowrap;}
 .hand-btn:active{transform:scale(.97);}
 .hand-btn.equipped{background:var(--red);border-color:var(--red);
   color:var(--on-accent);box-shadow:var(--shadow-sm);}
@@ -762,7 +763,8 @@ body.theme-dark.mode-rest{--mode-accent:#a58ce0;--mode-wash:rgba(165,140,224,0.0
 .beast-assume-btn.active{background:var(--green);color:var(--on-accent);}
 .beast-assume-btn:active{transform:scale(.97);}
 .atk-name,.beast-name{font-family:var(--serif);font-weight:700;font-size:14px;
-  flex:1;color:var(--ink);min-width:0;cursor:pointer;}
+  flex:1;color:var(--ink);min-width:0;cursor:pointer;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .spell-name{font-family:var(--serif);font-weight:700;font-size:14px;color:var(--ink);flex:1;min-width:0;}
 .atk-actions{display:flex;gap:0;flex-shrink:0;}
 .atk-tag,.spell-level{font-size:9px;font-weight:800;padding:2px 7px;
